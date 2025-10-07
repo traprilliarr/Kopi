@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klasifikasi Biji Kopi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #F5F5DC 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            color: #8B4513;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #5D4037;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #8D6E63;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #5D4037;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .card-title i {
+            color: #8B4513;
+        }
+
+        .upload-area {
+            border: 3px dashed #D7CCC8;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            background: #FAFAFA;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #8B4513;
+            background: #FFF8E1;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #8B4513;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .file-label:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6D4C41, #8D6E63);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(109, 76, 65, 0.3);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+            border-left: 5px solid #8B4513;
+        }
+
+        .success-card {
+            background: linear-gradient(135deg, #E8F5E8, #C8E6C9);
+            border-left: 5px solid #4CAF50;
+        }
+
+        .error-card {
+            background: linear-gradient(135deg, #FFEBEE, #FFCDD2);
+            border-left: 5px solid #F44336;
+        }
+
+        .prediction-text {
+            font-size: 1.3rem;
+            color: #2E7D32;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .confidence-text {
+            font-size: 1.1rem;
+            color: #689F38;
+            font-weight: 600;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #8B4513;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            color: #8D6E63;
+            font-weight: 600;
+        }
+
+        .report-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        pre {
+            background: #2D3748;
+            color: #E2E8F0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #8B4513;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(139, 69, 19, 0.05);
+            border-radius: 10px;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            color: #8B4513;
+        }
+
+        .spec-highlight {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .arch-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .arch-icon {
+            font-size: 2rem;
+            color: #8B4513;
+            margin-bottom: 10px;
+        }
+
+        .best-params-banner {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+        }
+
+        .best-params-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .param-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .param-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .param-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-coffee"></i>
+            </div>
+            <h1>Klasifikasi Biji Kopi Premium</h1>
+            <p class="subtitle">Sistem Klasifikasi Kualitas Biji Kopi menggunakan Deep Learning CNN</p>
+        </div>
+
+        <!-- Best Parameters Banner -->
+        <div class="best-params-banner">
+            <div class="best-params-title">
+                <i class="fas fa-trophy"></i>
+                PARAMETER TERBAIK FINAL - AKURASI VALIDASI: 93.56%
+            </div>
+            <p>Model telah melalui proses Grid Search dan Hyperparameter Tuning untuk mencapai akurasi optimal</p>
+            <div class="params-grid">
+                <div class="param-item">
+                    <div class="param-value">0.001</div>
+                    <div class="param-label">Learning Rate</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-value">128</div>
+                    <div class="param-label">Unit Dense</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-value">0.3</div>
+                    <div class="param-label">Dropout Rate</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-value">50</div>
+                    <div class="param-label">Epochs</div>
+                </div>
+                <div class="param-item">
+                    <div class="param-value">93.56%</div>
+                    <div class="param-label">Akurasi Validasi</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-upload"></i>
+                Unggah Gambar Biji Kopi
+            </div>
+            <form id="uploadForm" action="/predict" method="post" enctype="multipart/form-data">
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Klik untuk memilih gambar</h3>
+                    <p>Format yang didukung: JPG, PNG, JPEG</p>
+                    <input type="file" id="fileInput" name="file" accept="image/*" class="file-input" required onchange="handleFileSelect(this)">
+                    <br>
+                    <label for="fileInput" class="file-label">
+                        <i class="fas fa-folder-open"></i> Pilih File
+                    </label>
+                </div>
+                <div id="fileName" style="margin-top: 15px; font-weight: 600; color: #8B4513;"></div>
+                <div class="action-buttons">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-search"></i> Analisis Gambar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Evaluation Card -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-chart-line"></i>
+                Evaluasi Model
+            </div>
+            <p style="margin-bottom: 20px; color: #666;">Lihat performa model klasifikasi pada dataset test</p>
+            <div class="action-buttons">
+                <a href="/evaluate" class="btn-secondary">
+                    <i class="fas fa-chart-bar"></i> Lihat Hasil Evaluasi
+                </a>
+            </div>
+        </div>
+
+        <!-- Architecture Specifications -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-project-diagram"></i>
+                Arsitektur Model CNN
+            </div>
+            <div class="architecture-grid">
+                <div class="arch-item">
+                    <div class="arch-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h4>Backbone</h4>
+                    <p>DenseNet201</p>
+                    <small>Pre-trained ImageNet</small>
+                </div>
+                <div class="arch-item">
+                    <div class="arch-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h4>Optimizer</h4>
+                    <p>Adam</p>
+                    <small>Learning Rate 0.001</small>
+                </div>
+                <div class="arch-item">
+                    <div class="arch-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h4>Dense Layer</h4>
+                    <p>128 Unit</p>
+                    <small>Aktivasi ReLU</small>
+                </div>
+                <div class="arch-item">
+                    <div class="arch-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>Regularisasi</h4>
+                    <p>Dropout 0.3</p>
+                    <small>Cegah Overfitting</small>
+                </div>
+                <div class="arch-item">
+                    <div class="arch-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h4>Output Layer</h4>
+                    <p>Softmax</p>
+                    <small>2 Kelas</small>
+                </div>
+                <div class="arch-item">
+                    <div class="arch-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Loss Function</h4>
+                    <p>Sparse Categorical Crossentropy</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="feature-list">
+            <div class="feature-item">
+                <i class="fas fa-robot feature-icon"></i>
+                <div>
+                    <h4>Transfer Learning</h4>
+                    <p>Menggunakan <span class="spec-highlight">DenseNet201</span> yang sudah dilatih sebelumnya</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-bolt feature-icon"></i>
+                <div>
+                    <h4>Training Teroptimasi</h4>
+                    <p><span class="spec-highlight">Grid Search</span> untuk parameter terbaik</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-chart-line feature-icon"></i>
+                <div>
+                    <h4>Akurasi Tinggi</h4>
+                    <p>Mencapai <span class="spec-highlight">93.56% akurasi validasi</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Sedang menganalisis gambar...</p>
+        </div>
+
+        <!-- Results -->
+        {% if eval_text %}
+        <div class="card result-card">
+            <div class="card-title">
+                <i class="fas fa-chart-bar"></i>
+                Hasil Evaluasi Model
+            </div>
+            <div class="prediction-text">{{ eval_text }}</div>
+            {% if report_html %}
+            <div class="report-box">
+                <h4 style="margin-bottom: 15px; color: #5D4037;">Laporan Klasifikasi:</h4>
+                {{ report_html|safe }}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if prediction_text %}
+        <div class="card success-card">
+            <div class="card-title">
+                <i class="fas fa-check-circle"></i>
+                Hasil Analisis
+            </div>
+            <div class="prediction-text">{{ prediction_text }}</div>
+            {% if confidence_text %}
+            <div class="confidence-text">{{ confidence_text }}</div>
+            {% endif %}
+            
+            {% if confidence_text %}
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-value">
+                        {% set confidence_num = confidence_text.split(': ')[1].split('%')[0] | float %}
+                        {{ "%.1f"|format(confidence_num) }}%
+                    </div>
+                    <div class="metric-label">Tingkat Keyakinan</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value">
+                        {% if "good" in prediction_text.lower() %}
+                        <i class="fas fa-thumbs-up" style="color: #4CAF50;"></i>
+                        {% else %}
+                        <i class="fas fa-thumbs-down" style="color: #F44336;"></i>
+                        {% endif %}
+                    </div>
+                    <div class="metric-label">Kualitas</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if error_text %}
+        <div class="card error-card">
+            <div class="card-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Terjadi Kesalahan
+            </div>
+            <p style="color: #D32F2F; font-weight: 600;">{{ error_text }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function handleFileSelect(input) {
+            const fileNameDiv = document.getElementById('fileName');
+            if (input.files.length > 0) {
+                fileNameDiv.innerHTML = `<i class="fas fa-file-image"></i> File terpilih: ${input.files[0].name}`;
+            } else {
+                fileNameDiv.innerHTML = '';
+            }
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>
